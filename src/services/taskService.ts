@@ -1,75 +1,77 @@
-
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Task } from '../types/task';
 
 const TASKS_KEY = '@todo/tasks';
 
-async function getTasks(userId: string): Promise<Task[]> {
+/** Campos agregados después del Parcial 1: las tareas viejas no los tienen. */
+const TASK_DEFAULTS = {
+    dueDate: null,
+    reminderAt: null,
+    creationNotificationId: null,
+    dueDateNotificationId: null,
+    photoUri: null,
+    location: null,
+    contact: null,
+    calendarEventId: null,
+} as const;
+
+function normalizeTask(raw: Task): Task {
+    return { ...TASK_DEFAULTS, ...raw };
+}
+
+async function readAll(): Promise<Task[]> {
     const data = await AsyncStorage.getItem(TASKS_KEY);
 
     if (!data) {
         return [];
     }
 
-    const tasks = JSON.parse(data) as Task[];
+    return (JSON.parse(data) as Task[]).map(normalizeTask);
+}
+
+async function writeAll(tasks: Task[]): Promise<void> {
+    await AsyncStorage.setItem(TASKS_KEY, JSON.stringify(tasks));
+}
+
+async function getTasks(userId: string): Promise<Task[]> {
+    const tasks = await readAll();
 
     return tasks.filter(task => task.userId === userId);
 }
 
 async function addTask(task: Task): Promise<void> {
-    const data = await AsyncStorage.getItem(TASKS_KEY);
-    const tasks: Task[] = data ? JSON.parse(data) as Task[] : [];
+    const tasks = await readAll();
 
-    tasks.push(task);
+    await writeAll([...tasks, task]);
+}
 
-    await AsyncStorage.setItem(TASKS_KEY, JSON.stringify(tasks));
+async function updateTask(
+    taskId: string,
+    userId: string,
+    changes: Partial<Omit<Task, 'id' | 'userId'>>,
+): Promise<void> {
+    const tasks = await readAll();
+
+    await writeAll(
+        tasks.map(task =>
+            task.id === taskId && task.userId === userId
+                ? { ...task, ...changes }
+                : task,
+        ),
+    );
 }
 
 async function deleteTask(taskId: string, userId: string): Promise<void> {
-    const data = await AsyncStorage.getItem(TASKS_KEY);
+    const tasks = await readAll();
 
-    if (!data) {
-        return;
-    }
-
-    const tasks = JSON.parse(data) as Task[];
-
-    const updatedTasks = tasks.filter(
-        task => !(task.id === taskId && task.userId === userId),
+    await writeAll(
+        tasks.filter(task => !(task.id === taskId && task.userId === userId)),
     );
-
-    await AsyncStorage.setItem(TASKS_KEY, JSON.stringify(updatedTasks));
-}
-
-async function toggleTaskCompleted(
-    taskId: string,
-    userId: string,
-): Promise<void> {
-    const data = await AsyncStorage.getItem(TASKS_KEY);
-
-    if (!data) {
-        return;
-    }
-
-    const tasks = JSON.parse(data) as Task[];
-
-    const updatedTasks = tasks.map(task => {
-        if (task.id === taskId && task.userId === userId) {
-            return {
-                ...task,
-                completed: !task.completed,
-            };
-        }
-
-        return task;
-    });
-
-    await AsyncStorage.setItem(TASKS_KEY, JSON.stringify(updatedTasks));
 }
 
 export const taskService = {
     getTasks,
     addTask,
+    updateTask,
     deleteTask,
-    toggleTaskCompleted,
 };

@@ -1,10 +1,8 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { useAuth } from '../context/AuthContext';
-import { taskService } from '../services/taskService';
-import { notificationService } from '../services/notificationService';
+import { useAuthStore } from '../store/authStore';
+import { useTaskStore } from '../store/taskStore';
 import { Task } from '../types/task';
 import { RootStackParamList } from '../types/navigation';
 import TaskItem from '../components/TaskItem';
@@ -14,67 +12,32 @@ import { colors } from '../theme';
 type Props = NativeStackScreenProps<RootStackParamList, 'Home'>;
 
 export default function HomeScreen({ navigation }: Props) {
-  const { user, logout } = useAuth();
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [error, setError] = useState('');
+  // La pantalla solo lee y modifica el estado a través de los stores.
+  const user = useAuthStore(state => state.user);
+  const logout = useAuthStore(state => state.logout);
 
-  const loadTasks = useCallback(async () => {
-    if (!user) {
-      setTasks([]);
-      return;
-    }
+  const tasks = useTaskStore(state => state.tasks);
+  const error = useTaskStore(state => state.error);
+  const loadTasks = useTaskStore(state => state.loadTasks);
+  const removeTask = useTaskStore(state => state.removeTask);
+  const toggleCompleted = useTaskStore(state => state.toggleCompleted);
 
-    try {
-      const savedTasks = await taskService.getTasks(user.id);
-      setTasks(savedTasks);
-      setError('');
-    } catch {
-      setError('No se pudieron cargar las tareas.');
-    }
-  }, [user]);
+  const userId = user?.id;
 
-  useFocusEffect(
-    useCallback(() => {
-      loadTasks();
-    }, [loadTasks]),
+  useEffect(() => {
+    if (userId) loadTasks(userId);
+  }, [userId, loadTasks]);
+
+  const renderItem = useCallback(
+    ({ item }: { item: Task }) => (
+      <TaskItem
+        task={item}
+        onDelete={removeTask}
+        onToggleComplete={toggleCompleted}
+      />
+    ),
+    [removeTask, toggleCompleted],
   );
-
-  const handleDeleteTask = async (taskId: string) => {
-    if (!user) return;
-
-    const task = tasks.find(t => t.id === taskId);
-
-    try {
-      await taskService.deleteTask(taskId, user.id);
-
-      if (task) {
-        await notificationService.cancelNotification(task.creationNotificationId);
-        await notificationService.cancelNotification(task.dueDateNotificationId);
-      }
-
-      await loadTasks();
-    } catch {
-      setError('No se pudo eliminar la tarea.');
-    }
-  };
-
-  const handleToggleComplete = async (taskId: string) => {
-    if (!user) return;
-
-    const task = tasks.find(t => t.id === taskId);
-
-    try {
-      await taskService.toggleTaskCompleted(taskId, user.id);
-
-      if (task && !task.completed) {
-        await notificationService.cancelNotification(task.dueDateNotificationId);
-      }
-
-      await loadTasks();
-    } catch {
-      setError('No se pudo actualizar la tarea.');
-    }
-  };
 
   return (
     <View style={styles.container}>
@@ -92,13 +55,7 @@ export default function HomeScreen({ navigation }: Props) {
         style={styles.list}
         data={tasks}
         keyExtractor={item => item.id}
-        renderItem={({ item }) => (
-          <TaskItem
-            task={item}
-            onDelete={handleDeleteTask}
-            onToggleComplete={handleToggleComplete}
-          />
-        )}
+        renderItem={renderItem}
         ListEmptyComponent={
           <Text style={styles.empty}>
             Todavía no tenés tareas. ¡Creá la primera!

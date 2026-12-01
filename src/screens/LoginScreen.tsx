@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { authService } from '../services/authService';
-import { useAuth } from '../context/AuthContext';
+import { useAuthStore } from '../store/authStore';
 import { RootStackParamList } from '../types/navigation';
 import AppButton from '../components/AppButton';
 import FormInput from '../components/FormInput';
@@ -11,7 +11,7 @@ import { colors } from '../theme';
 type Props = NativeStackScreenProps<RootStackParamList, 'Login'>;
 
 export default function LoginScreen({ navigation }: Props) {
-    const { login } = useAuth();
+    const login = useAuthStore(state => state.login);
 
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');

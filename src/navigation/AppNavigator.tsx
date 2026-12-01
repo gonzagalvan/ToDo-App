@@ -4,14 +4,15 @@ import LoginScreen from '../screens/LoginScreen';
 import RegisterScreen from '../screens/RegisterScreen';
 import HomeScreen from '../screens/HomeScreen';
 import CreateTaskScreen from '../screens/CreateTaskScreen';
-import { useAuth } from '../context/AuthContext';
+import { useAuthStore } from '../store/authStore';
 import { RootStackParamList } from '../types/navigation';
 import { colors } from '../theme';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export default function AppNavigator() {
-    const { user, loading } = useAuth();
+    const user = useAuthStore(state => state.user);
+    const loading = useAuthStore(state => state.loading);
 
     if (loading) {
         return (
