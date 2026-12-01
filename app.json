@@ -2,7 +2,7 @@
   "expo": {
     "name": "ToDoApp",
     "slug": "ToDoApp",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -17,7 +17,15 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.anonymous.ToDoApp"
+      "package": "com.anonymous.ToDoApp",
+      "permissions": [
+        "CAMERA",
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "READ_CONTACTS",
+        "READ_CALENDAR",
+        "WRITE_CALENDAR"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -25,7 +33,36 @@
     "plugins": [
       "expo-font",
       "expo-notifications",
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "ToDo App necesita acceder a tus fotos para adjuntarlas a las tareas.",
+          "cameraPermission": "ToDo App necesita la cámara para tomar fotos de tus tareas.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "ToDo App usa tu ubicación para registrar el lugar de cada tarea.",
+          "locationWhenInUsePermission": "ToDo App usa tu ubicación para registrar el lugar de cada tarea."
+        }
+      ],
+      [
+        "expo-contacts",
+        {
+          "contactsPermission": "ToDo App accede a tus contactos para asignar un responsable a cada tarea."
+        }
+      ],
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "ToDo App crea eventos en tu calendario para las fechas de vencimiento.",
+          "remindersPermission": "ToDo App puede crear recordatorios para tus tareas."
+        }
+      ],
+      "expo-status-bar"
     ]
   }
 }
