@@ -63,7 +63,7 @@ Ejecutar:
 npm test
 ```
 
-<img width="412" height="296" alt="image" src="https://github.com/user-attachments/assets/81a04dae-aa0f-46c9-9d79-4d070e6884b7" />
+<img width="522" height="433" alt="image" src="https://github.com/user-attachments/assets/c9736c57-23be-4ca3-b1de-4dfa5fe8e00e" />
 
 Incluye tests de componentes (`TaskItem`, `AppButton`) y de lógica: validaciones, `authService`, **stores de Zustand** (`taskStore`, `authStore`), **estados de permisos** (`permissionService`), **mensajes y fallbacks ante permisos rechazados** (`resourceFeedback`, `manualEntry`), `mediaService` y utilidades de ubicación.
 
